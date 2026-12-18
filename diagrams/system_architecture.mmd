@@ -1,0 +1,33 @@
+flowchart LR
+%% Proposed system interactions for Impact Lens (PRD §11). ASSUMPTION [H]: not Code0's actual architecture.
+%% [L] = component named in the Code0 listing; NEW = proposed.
+    subgraph Dev["Developer machine (local) [H]"]
+        direction TB
+        Ext["Code0 VS Code extension [L]"]
+        Idx["Existing indexer [L]: symbols, imports, routes, tables, queue refs"]
+        subgraph Packs["NEW: contract extractor packs"]
+            XM["Messaging extractor"]
+            XS["SQL and ORM table extractor"]
+            XR["HTTP route and proxy extractor"]
+            XL["Linked-source extractor"]
+        end
+        ES[("Local edge store, NEW")]
+        IE["Impact engine, NEW: traversal, contract grouping, drift, coverage"]
+        UI["Impact panel, CodeLens, /impact"]
+        AG["Agent runtime [L]: lead agent or external CLI"]
+        Src[("Source files: never uploaded [L]")]
+    end
+    subgraph Cloud["Frigga backend or self-hosted [L]"]
+        Cat[("Org structure catalogue [L]")]
+        Edg[("Org contract edges, NEW: structural metadata only")]
+        Fb[("Anonymised edge feedback, NEW")]
+    end
+    Src --> Idx --> Packs --> ES
+    ES -- "structural edges (upload preview, OP-07)" --> Edg
+    Idx --> Cat
+    UI --> IE
+    IE --> ES
+    IE -- "query other repos' edges" --> Edg
+    IE -- "indexed repo list" --> Cat
+    UI -- "Send to agent" --> AG
+    UI -- "edge feedback" --> Fb

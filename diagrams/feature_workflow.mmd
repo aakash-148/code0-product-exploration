@@ -1,0 +1,26 @@
+flowchart TD
+%% Feature execution workflow and decision points for Impact Lens (PRD §10.2).
+    A["User asks for impact: CodeLens, menu, /impact or Graph"] --> B{"Is the index ready?"}
+    B -- "No" --> B1["Loading state: index or warm up, stream partial results"] --> C
+    B -- "Yes" --> C{"Does the working tree differ on the path?"}
+    C -- "Yes" --> C1["Stale banner: offer re-index of changed files"] --> D
+    C -- "No" --> D["Resolve the symbol to contract kinds: event, table, route, type, file"]
+    D --> E{"Is it a known contract kind?"}
+    E -- "No" --> E1["Fall back to compile-time references, with a note that no contract edges apply"] --> H
+    E -- "Yes" --> F["Collect edges from the org graph: messaging, table, route, linked source"]
+    F --> G["Group same-name copies into a logical contract; compute field drift"]
+    G --> H["Compute coverage: unindexed repos, failed or unsupported extractors, skipped files"]
+    H --> I{"Any consumers found?"}
+    I -- "No" --> I1["Empty state: none found in indexed repositories, coverage panel open"]
+    I -- "Yes" --> J{"Is coverage complete?"}
+    J -- "No" --> J1["Main report plus a partial-coverage banner"]
+    J -- "Yes" --> J2["Main report"]
+    J1 --> K{"User action"}
+    J2 --> K
+    I1 --> K
+    K -- "Open evidence" --> K1["Jump to file and line"]
+    K -- "Send to agent" --> K2{"Session mode"}
+    K2 -- "Normal or Planned" --> K3["Agent proposes a plan; user approves or declines"]
+    K2 -- "Auto or Coffee" --> K4["Confirm dialog: the agent may edit N files across M services"]
+    K -- "Feedback" --> K5["Mark the edge correct or wrong, or add a missing consumer"]
+    K -- "Export" --> K6["Copy as Markdown for the PR"]
